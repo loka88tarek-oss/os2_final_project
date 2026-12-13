@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Task Manager</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <header class="header">
+            <h1>TaskFlow</h1>
+            <p>Organize your day, achieve your goals.</p>
+        </header>
+
+        <main class="main-content">
+
+            <section class="task-form">
+                <h2>My Tasks</h2>
+
+                <form id="taskForm">
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="What do you need to do?"
+                        required
+                    >
+
+                    <button type="submit" id="addTaskBtn">
+                        + Add Task
+                    </button>
+                </form>
+            </section>
+
+            <section class="stats">
+                <div class="stat-card">
+                    <h3 id="totalTasks">0</h3>
+                    <p>Total Tasks</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="completedTasks">0</h3>
+                    <p>Completed</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="remainingTasks">0</h3>
+                    <p>Remaining</p>
+                </div>
+            </section>
+
+            <section class="tasks-section">
+                <h2>My Task List</h2>
+
+                <div id="tasksContainer" class="tasks-container">
+                    <p class="empty-message">No tasks yet. Add your first task!</p>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>TaskFlow &copy; 2026 - Stay Productive!</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
