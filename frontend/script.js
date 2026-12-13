@@ -1,4 +1,3 @@
-
 // Get HTML Elements
 
 const taskForm = document.getElementById("taskForm");
@@ -9,13 +8,13 @@ const totalTasks = document.getElementById("totalTasks");
 const completedTasks = document.getElementById("completedTasks");
 const remainingTasks = document.getElementById("remainingTasks");
 
-// Get saved tasks from LocalStorage
+// Backend API URL
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+const API_URL = "/api/tasks/";
 
 // Display Tasks
 
-function displayTasks() {
+function displayTasks(tasks) {
     tasksContainer.innerHTML = "";
 
     if (tasks.length === 0) {
@@ -35,20 +34,20 @@ function displayTasks() {
             taskElement.classList.add("completed");
         }
 
-        taskElement.innerHTML = `
-            <span class="task-name">${task.name}</span>
+        const taskName = document.createElement("span");
+        taskName.className = "task-name";
+        taskName.textContent = task.name;
 
-            <div class="task-actions">
-                <button class="complete-btn">
-                    ${task.completed ? "Undo" : "Complete"}
-                </button>
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
 
-                <button class="delete-btn">Delete</button>
-            </div>
-        `;
+        const completeBtn = document.createElement("button");
+        completeBtn.className = "complete-btn";
+        completeBtn.textContent = task.completed ? "Undo" : "Complete";
 
-        const completeBtn = taskElement.querySelector(".complete-btn");
-        const deleteBtn = taskElement.querySelector(".delete-btn");
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "Delete";
 
         completeBtn.addEventListener("click", function() {
             toggleTask(task.id);
@@ -58,16 +57,46 @@ function displayTasks() {
             deleteTask(task.id);
         });
 
+        actions.appendChild(completeBtn);
+        actions.appendChild(deleteBtn);
+
+        taskElement.appendChild(taskName);
+        taskElement.appendChild(actions);
+
         tasksContainer.appendChild(taskElement);
     });
 
-    updateStatistics();
-    saveTasks();
+    updateStatistics(tasks);
+}
+
+// Get All Tasks
+
+async function getTasks() {
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Failed to load tasks");
+        }
+
+        const tasks = await response.json();
+
+        displayTasks(tasks);
+
+    } catch (error) {
+        console.error(error);
+
+        tasksContainer.innerHTML = `
+            <p class="empty-message">
+                Could not load tasks. Please try again.
+            </p>
+        `;
+    }
 }
 
 // Add New Task
 
-taskForm.addEventListener("submit", function(event) {
+taskForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const taskName = taskInput.value.trim();
@@ -76,44 +105,74 @@ taskForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const newTask = {
-        id: Date.now(),
-        name: taskName,
-        completed: false
-    };
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: taskName
+            })
+        });
 
-    tasks.push(newTask);
+        if (!response.ok) {
+            throw new Error("Failed to add task");
+        }
 
-    taskInput.value = "";
+        taskInput.value = "";
 
-    displayTasks();
+        await getTasks();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not add task. Please try again.");
+    }
 });
 
 // Complete or Undo Task
 
-function toggleTask(taskId) {
-    tasks.forEach(function(task) {
-        if (task.id === taskId) {
-            task.completed = !task.completed;
-        }
-    });
+async function toggleTask(taskId) {
+    try {
+        const response = await fetch(`${API_URL}${taskId}`, {
+            method: "PATCH"
+        });
 
-    displayTasks();
+        if (!response.ok) {
+            throw new Error("Failed to update task");
+        }
+
+        await getTasks();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not update task.");
+    }
 }
 
 // Delete Task
 
-function deleteTask(taskId) {
-    tasks = tasks.filter(function(task) {
-        return task.id !== taskId;
-    });
+async function deleteTask(taskId) {
+    try {
+        const response = await fetch(`${API_URL}${taskId}`, {
+            method: "DELETE"
+        });
 
-    displayTasks();
+        if (!response.ok) {
+            throw new Error("Failed to delete task");
+        }
+
+        await getTasks();
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not delete task.");
+    }
 }
 
 // Update Statistics
 
-function updateStatistics() {
+function updateStatistics(tasks) {
     const total = tasks.length;
 
     const completed = tasks.filter(function(task) {
@@ -127,12 +186,6 @@ function updateStatistics() {
     remainingTasks.textContent = remaining;
 }
 
-// Save Tasks
-
-function saveTasks() {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
-}
-
 // Initial Display
 
-displayTasks();
+getTasks();
